@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line } from "recharts";
 
 const save = (key, val) => { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} };
@@ -40,6 +40,14 @@ export default function App() {
   useEffect(() => save("mp_bills",    bills),      [bills]);
   useEffect(() => save("mp_payday",   payday),     [payday]);
 
+  useEffect(() => { if (showExp) expDescRef.current?.focus(); }, [showExp]);
+  useEffect(() => { if (showInc) incDescRef.current?.focus(); }, [showInc]);
+  useEffect(() => { if (showGoal) goalNameRef.current?.focus(); }, [showGoal]);
+  useEffect(() => { if (showCat) catNameRef.current?.focus(); }, [showCat]);
+  useEffect(() => { if (showEvt) evtTitleRef.current?.focus(); }, [showEvt]);
+  useEffect(() => { if (showBill) billNameRef.current?.focus(); }, [showBill]);
+  useEffect(() => { if (showPay) paydayDayRef.current?.focus(); }, [showPay]);
+
   const [calView, setCalView]       = useState("month");
   const [calDate, setCalDate]       = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [selDay,  setSelDay]        = useState(null);
@@ -55,6 +63,14 @@ export default function App() {
   const [showPay,   setShowPay]   = useState(false);
   const [showFab,   setShowFab]   = useState(false);
   const [customCat, setCustomCat] = useState(false);
+
+  const expDescRef = useRef(null);
+  const incDescRef = useRef(null);
+  const goalNameRef = useRef(null);
+  const catNameRef = useRef(null);
+  const evtTitleRef = useRef(null);
+  const billNameRef = useRef(null);
+  const paydayDayRef = useRef(null);
 
   const [eF, setEF] = useState({desc:"",amount:"",category:"",customCat:"",date:todayStr,note:""});
   const [iF, setIF] = useState({desc:"",amount:"",source:"Salary",date:todayStr,note:""});
@@ -151,7 +167,7 @@ export default function App() {
   };
 
   const Modal = ({onClose,title,children,width=420}) => (
-    <div className="modal-bg" onClick={e=>e.target===e.currentTarget&&onClose()}>
+    <div className="modal-bg" onMouseDown={e=>e.target===e.currentTarget&&onClose()}>
       <div className="card" style={{width:"100%",maxWidth:width,maxHeight:"90vh",overflowY:"auto"}}>
         <div style={{fontWeight:800,fontSize:18,marginBottom:18}}>{title}</div>
         {children}
@@ -163,8 +179,8 @@ export default function App() {
 
   const ModalActions = ({onCancel,onSave,saveLabel="Save"}) => (
     <div style={{display:"flex",gap:8,marginTop:16}}>
-      <button className="btn btn-ghost" style={{flex:1,padding:11}} onClick={onCancel}>Cancel</button>
-      <button className="btn btn-yellow" style={{flex:2,padding:11}} onClick={onSave}>{saveLabel}</button>
+      <button type="button" className="btn btn-ghost" style={{flex:1,padding:11}} onClick={onCancel}>Cancel</button>
+      <button type="button" className="btn btn-yellow" style={{flex:2,padding:11}} onClick={onSave}>{saveLabel}</button>
     </div>
   );
 
@@ -755,16 +771,16 @@ export default function App() {
 
       {/* ══ MODALS ══ */}
 
-      {showExp && (<div className="modal-bg" onClick={e=>e.target===e.currentTarget&&setShowExp(false)}>
+      {showExp && (<div className="modal-bg" onMouseDown={e=>e.target===e.currentTarget&&setShowExp(false)}>
         <div className="card" style={{width:"100%",maxWidth:430}}>
           <div style={{fontWeight:800,fontSize:18,marginBottom:18}}>💸 Add Expense</div>
           <div style={{display:"flex",flexDirection:"column",gap:12}}>
-            <Field label="Description"><input className="input" placeholder="e.g. Lunch at hotel" value={eF.desc} onChange={e=>setEF(f=>({...f,desc:e.target.value}))}/></Field>
+            <Field label="Description"><input ref={expDescRef} className="input" placeholder="e.g. Lunch at hotel" value={eF.desc} onChange={e=>setEF(f=>({...f,desc:e.target.value}))}/></Field>
             <Field label="Amount (₨)"><input className="input" type="number" placeholder="0.00" value={eF.amount} onChange={e=>setEF(f=>({...f,amount:e.target.value}))}/></Field>
             <Field label="Category">
               <div className="toggle-row" style={{marginBottom:8}}>
-                <button className={`toggle-opt ${!customCat?"on":""}`} onClick={()=>setCustomCat(false)}>Pick existing</button>
-                <button className={`toggle-opt ${customCat?"on":""}`} onClick={()=>setCustomCat(true)}>Type new</button>
+                <button type="button" className={`toggle-opt ${!customCat?"on":""}`} onClick={()=>setCustomCat(false)}>Pick existing</button>
+                <button type="button" className={`toggle-opt ${customCat?"on":""}`} onClick={()=>setCustomCat(true)}>Type new</button>
               </div>
               {!customCat?<select className="input" value={eF.category} onChange={e=>setEF(f=>({...f,category:e.target.value}))}><option value="">Select...</option>{categories.map(c=><option key={c.name} value={c.name}>{c.icon} {c.name}</option>)}</select>
               :<input className="input" placeholder="Type category name" value={eF.customCat} onChange={e=>setEF(f=>({...f,customCat:e.target.value}))}/>}
@@ -778,11 +794,11 @@ export default function App() {
         </div>
       </div>)}
 
-      {showInc && (<div className="modal-bg" onClick={e=>e.target===e.currentTarget&&setShowInc(false)}>
+      {showInc && (<div className="modal-bg" onMouseDown={e=>e.target===e.currentTarget&&setShowInc(false)}>
         <div className="card" style={{width:"100%",maxWidth:430}}>
           <div style={{fontWeight:800,fontSize:18,marginBottom:18}}>💵 Add Income</div>
           <div style={{display:"flex",flexDirection:"column",gap:12}}>
-            <Field label="Description"><input className="input" placeholder="e.g. Monthly salary" value={iF.desc} onChange={e=>setIF(f=>({...f,desc:e.target.value}))}/></Field>
+            <Field label="Description"><input ref={incDescRef} className="input" placeholder="e.g. Monthly salary" value={iF.desc} onChange={e=>setIF(f=>({...f,desc:e.target.value}))}/></Field>
             <Field label="Amount (₨)"><input className="input" type="number" placeholder="0.00" value={iF.amount} onChange={e=>setIF(f=>({...f,amount:e.target.value}))}/></Field>
             <Field label="Source">
               <select className="input" value={iF.source} onChange={e=>setIF(f=>({...f,source:e.target.value}))}>
@@ -798,12 +814,12 @@ export default function App() {
         </div>
       </div>)}
 
-      {showGoal && (<div className="modal-bg" onClick={e=>e.target===e.currentTarget&&setShowGoal(false)}>
+      {showGoal && (<div className="modal-bg" onMouseDown={e=>e.target===e.currentTarget&&setShowGoal(false)}>
         <div className="card" style={{width:"100%",maxWidth:380}}>
           <div style={{fontWeight:800,fontSize:18,marginBottom:18}}>⭐ New Goal</div>
           <div style={{display:"flex",flexDirection:"column",gap:12}}>
             <div style={S.grid2}>
-              <Field label="Goal Name"><input className="input" placeholder="e.g. New Laptop" value={gF.name} onChange={e=>setGF(f=>({...f,name:e.target.value}))}/></Field>
+              <Field label="Goal Name"><input ref={goalNameRef} className="input" placeholder="e.g. New Laptop" value={gF.name} onChange={e=>setGF(f=>({...f,name:e.target.value}))}/></Field>
               <Field label="Icon"><input className="input" placeholder="🎯" value={gF.icon} onChange={e=>setGF(f=>({...f,icon:e.target.value}))}/></Field>
             </div>
             <Field label="Target (₨)"><input className="input" type="number" placeholder="100000" value={gF.target} onChange={e=>setGF(f=>({...f,target:e.target.value}))}/></Field>
@@ -813,11 +829,11 @@ export default function App() {
         </div>
       </div>)}
 
-      {showCat && (<div className="modal-bg" onClick={e=>e.target===e.currentTarget&&setShowCat(false)}>
+      {showCat && (<div className="modal-bg" onMouseDown={e=>e.target===e.currentTarget&&setShowCat(false)}>
         <div className="card" style={{width:"100%",maxWidth:360}}>
           <div style={{fontWeight:800,fontSize:18,marginBottom:18}}>📁 New Category</div>
           <div style={{display:"flex",flexDirection:"column",gap:12}}>
-            <Field label="Name"><input className="input" placeholder="e.g. Groceries" value={cF.name} onChange={e=>setCF(f=>({...f,name:e.target.value}))}/></Field>
+            <Field label="Name"><input ref={catNameRef} className="input" placeholder="e.g. Groceries" value={cF.name} onChange={e=>setCF(f=>({...f,name:e.target.value}))}/></Field>
             <div style={S.grid2}>
               <Field label="Icon"><input className="input" placeholder="🛒" value={cF.icon} onChange={e=>setCF(f=>({...f,icon:e.target.value}))}/></Field>
               <Field label="Color"><input className="input" type="color" value={cF.color} onChange={e=>setCF(f=>({...f,color:e.target.value}))} style={{padding:4,height:40,cursor:"pointer"}}/></Field>
@@ -830,11 +846,11 @@ export default function App() {
         </div>
       </div>)}
 
-      {showEvt && (<div className="modal-bg" onClick={e=>e.target===e.currentTarget&&setShowEvt(false)}>
+      {showEvt && (<div className="modal-bg" onMouseDown={e=>e.target===e.currentTarget&&setShowEvt(false)}>
         <div className="card" style={{width:"100%",maxWidth:400}}>
           <div style={{fontWeight:800,fontSize:18,marginBottom:18}}>📅 Add Event</div>
           <div style={{display:"flex",flexDirection:"column",gap:12}}>
-            <Field label="Title"><input className="input" placeholder="e.g. Doctor appointment" value={evF.title} onChange={e=>setEvF(f=>({...f,title:e.target.value}))}/></Field>
+            <Field label="Title"><input ref={evtTitleRef} className="input" placeholder="e.g. Doctor appointment" value={evF.title} onChange={e=>setEvF(f=>({...f,title:e.target.value}))}/></Field>
             <Field label="Type">
               <select className="input" value={evF.type} onChange={e=>setEvF(f=>({...f,type:e.target.value}))}>
                 <option value="reminder">📌 Reminder</option><option value="event">📅 Event</option>
@@ -851,12 +867,12 @@ export default function App() {
         </div>
       </div>)}
 
-      {showBill && (<div className="modal-bg" onClick={e=>e.target===e.currentTarget&&setShowBill(false)}>
+      {showBill && (<div className="modal-bg" onMouseDown={e=>e.target===e.currentTarget&&setShowBill(false)}>
         <div className="card" style={{width:"100%",maxWidth:400}}>
           <div style={{fontWeight:800,fontSize:18,marginBottom:18}}>💳 Add Bill</div>
           <div style={{display:"flex",flexDirection:"column",gap:12}}>
             <div style={S.grid2}>
-              <Field label="Bill Name"><input className="input" placeholder="e.g. Electricity" value={bF.name} onChange={e=>setBF(f=>({...f,name:e.target.value}))}/></Field>
+              <Field label="Bill Name"><input ref={billNameRef} className="input" placeholder="e.g. Electricity" value={bF.name} onChange={e=>setBF(f=>({...f,name:e.target.value}))}/></Field>
               <Field label="Icon"><input className="input" placeholder="💡" value={bF.icon} onChange={e=>setBF(f=>({...f,icon:e.target.value}))}/></Field>
             </div>
             <Field label="Amount (₨) — optional"><input className="input" type="number" placeholder="0.00" value={bF.amount} onChange={e=>setBF(f=>({...f,amount:e.target.value}))}/></Field>
@@ -866,11 +882,11 @@ export default function App() {
         </div>
       </div>)}
 
-      {showPay && (<div className="modal-bg" onClick={e=>e.target===e.currentTarget&&setShowPay(false)}>
+      {showPay && (<div className="modal-bg" onMouseDown={e=>e.target===e.currentTarget&&setShowPay(false)}>
         <div className="card" style={{width:"100%",maxWidth:360}}>
           <div style={{fontWeight:800,fontSize:18,marginBottom:18}}>💰 Payday Settings</div>
           <div style={{display:"flex",flexDirection:"column",gap:12}}>
-            <Field label="Payday (day of month)"><input className="input" type="number" min="1" max="31" placeholder="25" value={payday.day} onChange={e=>setPayday(p=>({...p,day:parseInt(e.target.value)||25}))}/></Field>
+            <Field label="Payday (day of month)"><input ref={paydayDayRef} className="input" type="number" min="1" max="31" placeholder="25" value={payday.day} onChange={e=>setPayday(p=>({...p,day:parseInt(e.target.value)||25}))}/></Field>
             <Field label="Salary Amount (₨)"><input className="input" type="number" placeholder="e.g. 80000" value={payday.amount} onChange={e=>setPayday(p=>({...p,amount:e.target.value}))}/></Field>
             <ModalActions onCancel={()=>setShowPay(false)} onSave={()=>setShowPay(false)} saveLabel="Save"/>
           </div>
